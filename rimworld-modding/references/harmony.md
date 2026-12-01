@@ -103,6 +103,28 @@ static bool Prefix(Thing bedThing, Pawn sleeper, ref bool __result)
 }
 ```
 
+### A full replacement is the most expensive patch
+
+A prefix that returns `false` on every path replaces the vanilla method for every pawn and every thing, whether or not the mod has anything to do with them. Seen on a guest mod that replaced two vanilla methods this way [bench-01, gero-03]:
+
+- The copy runs for the whole map. The replacement of the random-interaction method ran 538 to 741 times per 30,000 ticks at 23 to 52 µs per call, for 7 humanlike pawns of which 4 were visitors; the other replacement cost 1.6 to 3.9 ms per call. No vanilla baseline was measured on the same calls, so the extra cost over vanilla is not known.
+- The copy freezes vanilla at the version it was written for. That replacement has no trace of the branch the game runs inside the method when Anomaly is active: with the mod loaded, that branch never runs, for any pawn. Read in both codes, not measured.
+- Every later prefix that Harmony considers able to affect the original is skipped as well (see above).
+
+Rule: keep vanilla and add your case in a postfix. When the vanilla result has to be replaced, gate the prefix on your own case with the cheapest test, and let every other call return `true`. After each game update, read the vanilla method again: a replacement does not inherit what the game adds.
+
+```csharp
+// Target [1.7]: private bool Pawn_InteractionsTracker.TryInteractRandomly()
+// Before: the copy runs for every pawn, and vanilla's own branches never run again
+static bool Prefix(Pawn ___pawn, ref bool __result) { __result = MyCopyOfVanilla(___pawn); return false; }
+// After [any]: vanilla first, with all its branches; the patch only adds its own case
+static void Postfix(Pawn ___pawn, ref bool __result)
+{
+    if (__result || !HasGuests(___pawn.MapHeld)) return;
+    __result = TryInteractWithGuest(___pawn);
+}
+```
+
 ## Injected parameters
 
 - `__instance`, `__result`, `__state`, `__args`, `___privateField` (three underscores), arguments by their original name or `__0`, `__1`. [web-09]
@@ -194,8 +216,11 @@ static int Adjust(int ticks) => ticks;
 | Stack traces in `Player.log` | name the owner of the Harmony patches involved | web-10 |
 | Frame Profiler, "Assemblies" dialog | instruments each Harmony patch of your mod separately | web-02 |
 | `Harmony.GetPatchInfo(method)` | lists who patches a method | gero-03 |
+| `Harmony.GetAllPatchedMethods()`, then `GetPatchInfo` on each | every patch with its owner and its patch method: how a bench finds the patch methods of one mod | gero-03, bench-01 |
 
 A patch that seems to do nothing: check the log for a rejected patch, then inlining, then whether the method already ran before the patch was installed. [web-11]
+
+Timing a patch: its measured time is its own code plus whatever it triggers, and under one microsecond per call the instrument dominates. A timing prefix that is `void` and takes no reference-type argument keeps running when another mod's prefix returns `false`. Method and figures: `benchmarking.md`. [bench-01, gero-03]
 
 ## From Harmony 2 to Harmony 3: checklist
 

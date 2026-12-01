@@ -40,12 +40,30 @@ MyMod/
 ```
 
 - `net10.0`, with the `.0`. An SDK-style project is required; convert an old one before anything else. [web-02, web-03]
-- The .NET 10 SDK and an IDE that supports it are needed (Visual Studio 2026, Rider 2026). [web-03]
+- This project file needs the .NET 10 SDK and an IDE that supports it (Visual Studio 2026, Rider 2026). Without that SDK, see "Without the .NET 10 SDK" below. [web-03]
 - Pick the `Krafs.Rimworld.Ref` version of your installed game build, and the `Lib.Harmony` version that the Harmony mod ships. Mismatched versions compile against an API the player does not have. [social-02, web-10]
 - Without the NuGet package, reference the game's own `Assembly-CSharp.dll`, `UnityStubs.dll` and `Waylith.dll` from the game root, each with `<Private>false</Private>` so that they are not copied to the output. Add `RimWorld.dll` only if you call the host. [web-02, web-03]
 - Remove every reference to a Unity DLL. `using UnityEngine;` stays valid: the types now come from `UnityStubs`. [web-03]
 - A library your mod depends on must itself be rebuilt for 1.7 before your mod compiles. [web-02]
 - A `net472` project fails against the 1.7 assemblies with CS1705. A DLL already built for 1.6 still loads on 1.7, which is why most old mods run unchanged. [social-02, web-02, gero-02]
+
+### Without the .NET 10 SDK
+
+The game folder holds its own .NET 10 class library (`System.*.dll`, `netstandard.dll`, `mscorlib.dll`). The Roslyn compiler inside an older .NET SDK builds against it, with no .NET 10 SDK installed. Done with the compiler of SDK 8.0.204: a bench harness and two recompiled mods (189 and about 740 source files) were built this way, loaded in game and ran [bench-01, bench-02]; this skill's own examples are compiled the same way [gero-03].
+
+```text
+dotnet "<sdk>/Roslyn/bincore/csc.dll" -nologo -nostdlib -target:library -optimize+
+  -langversion:latest -nullable:disable @refs.rsp
+  -out:"1.7/Assemblies/MyMod.dll" -recurse:"Source/*.cs"
+```
+
+- `refs.rsp` holds one `-r:"<path>"` line per reference: the managed DLLs of the game's .NET library (`System*.dll`, `netstandard.dll`, `mscorlib.dll`, `Microsoft.CSharp.dll`, `Microsoft.Win32.*.dll`), then `Assembly-CSharp.dll`, `UnityStubs.dll` and `Waylith.dll`, then `0Harmony.dll` from the Harmony mod's `1.7/Assemblies` folder. That is about 180 files, too many for a Windows command line: hence the response file.
+- Keep `-nostdlib`: the references are the game's own library, not the one of the SDK that hosts the compiler.
+- Skip the native DLLs of the game folder: keep only the files that load as managed assemblies.
+- Pass sources with `-recurse:`, for the same command-line limit: a list of about 740 files did not fit.
+- Use `-optimize+` for anything you measure or ship.
+- The language stops at what that compiler knows: C# 12 with SDK 8.
+- The output is one DLL: no `.deps.json`, no copied reference.
 
 ## About.xml
 
@@ -115,7 +133,7 @@ Rules read in the 1.7 code [gero-03], consistent with the game's own readme and 
 |---|---|---|
 | `-quicktest` | starts a small test map at once | gero-01, gero-03 |
 | `-mod=author.mymod;brrainz.harmony` | runs with Core, the installed expansions and only the listed mods; does not use the saved mod list | web-02, gero-03 |
-| `-savedatafolder=<path>` | separate folder for config and saves, a clean test profile; the log stays in the default data folder | gero-03 |
+| `-savedatafolder=<path>` | separate folder for config and saves, a clean test profile; the log stays in the default data folder | gero-03, bench-01 |
 | `-ColdBoot` | ignores the texture caches, like a first install | web-02 |
 | `-Headless`, `-NoWindow` | runs without a window | web-02 |
 | `-WatchShaders` | recompiles shaders when their files change | web-02 |
@@ -129,6 +147,14 @@ Rules read in the 1.7 code [gero-03], consistent with the game's own readme and 
 - Only mods from the local `Mods` folder are accepted. A Workshop mod is ignored with a warning.
 - Dependencies are not added. If your mod needs Harmony, a local copy of Harmony must be listed.
 - The list is still sorted by the usual load-order rules.
+
+`-savedatafolder=` details, read in the code and used for every bench launch [gero-03, bench-01, bench-02]:
+
+- The folder gets its own `Config/ModsConfig.xml`, `Config/Prefs.xml` and saves. Write the two files before the launch and the run uses exactly that mod list and those settings, without reading or changing the player's. Unlike `-mod=`, a mod list written this way may name Workshop mods.
+- `Logs/Player.log` is still written in the default data folder, so each launch replaces the player's last log: back it up before a test session if it matters.
+- Do not end the path with a slash or a backslash. The game means to trim them but drops the result of the trim. Read in build 1.7.5021; not tried with a trailing separator.
+- The value of any `-key=value` argument cannot contain `=`: the game splits the argument on it and ignores the argument when that gives more than two parts. A mod reads its own arguments with `GenCommandLine.TryGetCommandLineArg("key", out string value)`; the key matches with or without the leading dash.
+- A scripted test run built on this argument (prepared save, driven ticks, cleanup): `benchmarking.md`.
 
 ## Logs, crashes, debugging
 

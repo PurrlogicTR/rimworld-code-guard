@@ -1,6 +1,6 @@
 # What changed by version
 
-Checked on game build 1.7.5021 (Steam `unstable` branch) against the 1.6.4850 reference assembly, on 2026-12-01. Source ids are listed in `sources.md`. `gero-03` means the fact was read in the shipped assemblies; nothing was run in game.
+Checked on game build 1.7.5021 (Steam `unstable` branch) against the 1.6.4850 reference assembly, on 2026-12-01. Source ids are listed in `sources.md`. `gero-03` means the fact was read in the shipped assemblies. Only the lines tagged `bench-01` or `bench-02` come from a running game.
 
 Use this file to answer two questions: "is this name still valid on my target version?" and "what do I have to change to move from 1.6 to 1.7?".
 
@@ -105,12 +105,17 @@ Do not turn these into rules. Each line says what is known and what would settle
 |---|---|---|
 | Patches on methods of generic classes are lost after re-JIT on 1.7 | Reported on Harmony 3.0.0-rc.2; a maintainer answered "Generics have never been actually supported". The Harmony mod says that since 3.0.2.0 its patches on generic methods take effect. No confirmation after that. Settle with a test on the current build. | social-04, web-10 |
 | A caller that already inlined a method is recompiled when the method gets patched | Not documented. The game's runtime configuration lists `Assembly-CSharp` as an assembly kept patchable by the JIT; nothing is said for other assemblies. Until tested, assume a patch on a tiny method may miss some callers. | web-09, web-10, gero-02 |
-| LINQ and small allocations cost about the same on CoreCLR as on Mono | Nobody measured it in the sources. Keep the rule, do not quote a gain. | social-12 |
+| LINQ and small allocations cost about the same on CoreCLR as on Mono | Nobody measured it in the sources. The bench could not either: the two methods it stripped of LINQ and of a delegate measured under one microsecond per call, below what its instrument can tell apart. Keep the rule, do not quote a gain. | social-12, bench-01 |
 | A failed `Debug.Assert` kills the game without a log line | One report. `UnityEngine.Debug.Assert` in the stubs only logs; the report fits `System.Diagnostics.Debug.Assert`, which is only compiled into Debug builds. Not tested. | social-03, gero-03 |
 | Texture paths became case-sensitive on 1.7 | One case in one mod. | social-02, web-08 |
 | Prepatcher-based mods can work through a compatibility layer | A layer that defines the Prepatcher attributes ships with build 1.7.5021 and the host installs it at start. Ludeon's primer still lists Prepatcher as the exception. Nothing was tested. | gero-03, web-02 |
 | `Application.isBatchMode` is always false | Reported once; in the stubs it is not a constant. | social-02, gero-03 |
 | "2-4x faster", "10x faster GetComp", "20-35% gain" | The authors' own numbers, no independent measurement. | web-01, social-08, social-09 |
 | Caching reflection lookups is worth it in a tick | A performance-mod author's practice, not measured. Cheap to do anyway. | social-09 |
-| Two runs of the same save diverge by themselves | One modder's statement. Compare the original and the patched call on the same input instead. | social-10 |
+| Two launches of the same save diverge even with a fixed seed | Measured without a seed: three launches of one build made 137, 143 and 138 job searches and ended with 56 or 57 pawns. Not settled with one: the bench's seed was discarded by the game after one frame, and no launch was made with a seed that holds. Until then, compare the original and the patched call on the same input, or several launches per build. | social-10, bench-01, gero-03 |
+| The first run of a periodic job is slow because of JIT compilation | Measured: a daily block took 19.6 ms on the first day of a session and 0.30 ms on the second. The cause was not isolated (JIT, lazy initialisation, cold caches), and the cold cost was absent from the patched build without a proven reason. | bench-02 |
+| Patches on the game's most-called predicates weigh a lot in a large colony | Not measured: with 3 colonists they ran a few times per tick at under 0.5 µs each. Settle it with call counts on a late-game save. | bench-01 |
+| A full replacement prefix costs more than the vanilla method | The replacement was measured (23 to 52 µs per call); vanilla on the same calls was not. | bench-01 |
+| What the game's own 18 ms on the round day tick is made of | Not broken down. Read in the code: world path costs are recomputed for each planet layer when the day changes, and world pawn housekeeping runs every 15,000 ticks. | bench-02, gero-03 |
+| A mod built against a publicized game assembly needs its `IgnoresAccessChecksTo` attribute to run | The recompiled copy ran with it; running without it was not tried. | bench-01 |
 | Final 1.7 behaviour | 1.7 is a beta and Harmony 3 a release candidate: both can still change. | social-01, web-10 |
