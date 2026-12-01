@@ -1,6 +1,6 @@
 # Verified API names and signatures
 
-Every name below was found in the shipped assemblies of game build 1.7.5021 (`Assembly-CSharp.dll`, `Waylith.dll`) or in the Harmony library 3.0.0-rc.7 that the Harmony mod 3.0.4.0 ships for 1.7. The C# examples of this skill were compiled against those assemblies. The names under "Driving ticks, random numbers, threads" were also used in game by the bench (`bench-01`, `bench-02`); nothing else in this list was run. [gero-03]
+Every name below was found in the shipped assemblies of game build 1.7.5021 (`Assembly-CSharp.dll`, `Waylith.dll`) or in the Harmony library 3.0.0-rc.7 that the Harmony mod 3.0.4.0 ships for 1.7. The C# examples of this skill were compiled against those assemblies. Most names under "Driving ticks, random numbers, threads" were also used in game by the bench (`bench-01`, `bench-02`); nothing else in this list was run. [gero-03]
 
 "Same in 1.6" means the signature is identical in the 1.6.4850 reference assembly. Anything not listed here is not verified: check it yourself (SKILL.md, section 8) before you use it.
 
@@ -70,7 +70,7 @@ A comp class needs a public parameterless constructor: the game creates it by ty
 |---|---|---|
 | `GameComponent` | only a protected parameterless base constructor; your class still needs `(Game game)` | yes |
 | `GameComponentTick()`, `GameComponentUpdate()`, `GameComponentOnGUI()` | tick, frame, UI | yes |
-| `GameComponent.FinalizeInit()`, `StartedNewGame()`, `LoadedGame()`, `ExposeData()` | lifecycle; called from the loading thread, not the main one | yes |
+| `GameComponent.FinalizeInit()`, `StartedNewGame()`, `LoadedGame()`, `ExposeData()` | lifecycle; while a save loads or a new game starts, they run on the loading thread, not the main one | yes |
 | `MapComponent(Map map)`, field `map` | - | yes |
 | `MapComponentTick()`, `MapComponentUpdate()`, `MapComponentOnGUI()`, `MapComponentDraw()` | - | yes |
 | `MapComponent.FinalizeInit()`, `MapGenerated()`, `MapRemoved()`, `ExposeData()` | lifecycle | yes |

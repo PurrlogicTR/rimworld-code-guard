@@ -348,7 +348,7 @@ How the engine ticks, where each hook runs, the profiler steps: `references/perf
 - **Keep component constructors trivial and do risky setup in `FinalizeInit`.**
   Why: the game creates every `GameComponent`, `MapComponent` and `WorldComponent` subclass through a constructor taking `Game`, `Map` or `World`; one that throws leaves the component missing.
   Check: `GetComponent<T>()` is non-null after load and after a new game. [any] [web-12, gero-03]
-- **Treat component constructors, `ExposeData`, `FinalizeInit`, `LoadedGame` and `StartedNewGame` as running off the main thread.**
+- **Treat `ExposeData`, `FinalizeInit`, `LoadedGame`, `StartedNewGame` and component constructors as running off the main thread.**
   Why: the game loads a save, and generates a new game, in an asynchronous long event on a thread of its own; a thread id recorded in `LoadedGame` labelled every later call as off-thread.
   Check: main-thread work (assets, thread identity, interface) goes through `LongEventHandler.ExecuteWhenFinished` or the first `GameComponentUpdate`; `UnityData.IsInMainThread` is true there. [1.7] [gero-03, bench-01]
 - **Reset your static state when a game starts or loads.**
