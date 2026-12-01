@@ -27,7 +27,8 @@ The skill is the folder `rimworld-modding/`, the one that contains `SKILL.md`.
 - Project setup for 1.7: `net10.0`, references, Harmony 3, `About.xml`, `LoadFolders.xml`, launch arguments, log locations.
 - XML Defs and PatchOperations: inheritance, load order, conditional patches, `MayRequire`.
 - Harmony: choosing a patch type, Harmony 3 rules, isolating failures, transpilers.
-- Performance: how the game ticks, which hook to use, lookups, UI, repeating errors, measuring with the Frame Profiler.
+- Performance: how the game ticks, which hook to use, world objects, entry points outside ticks, lookups, UI, repeating errors, measuring with the Frame Profiler.
+- A bench method for before/after claims: prepared save, driven ticks, numbers per tick and per method, a control build, and how to read the results.
 - Save data: `ExposeData` and Scribe, references, old saves, components, world pawns.
 - AI failure modes, and how to verify an API yourself with ILSpy or ilspycmd.
 - A release checklist, and a list of claims that remain unverified.
@@ -44,8 +45,9 @@ The skill is the folder `rimworld-modding/`, the one that contains `SKILL.md`.
 ## Version and verification
 
 - Game version targeted: RimWorld 1.7, checked on build 1.7.5021 (Steam `unstable` branch) with Harmony mod 3.0.4.0.
-- Research date: 2026-11-30. Code check: 2026-12-01.
-- Every rule cites its sources. API names, signatures and engine behaviour were checked against the shipped 1.7 assemblies, and the C# examples were compiled against them. Nothing was run or profiled in a live game.
+- Research date: 2026-11-30. Code check and bench: 2026-12-01.
+- Every rule cites its sources. API names, signatures and engine behaviour were checked against the shipped 1.7 assemblies, and the C# examples were compiled against them.
+- The figures tagged `bench-01` and `bench-02` were measured in a running game, on two small scenarios (a guest mod, a settlement mod), with no late-game save and no fight. Nothing else was run or profiled in a live game.
 - RimWorld 1.7 is a beta and Harmony 3 a release candidate at the time of writing. Things can change: when your build differs, re-check.
 - Claims that could not be confirmed are listed apart, in the "Unverified" section of `SKILL.md`.
 
@@ -87,7 +89,7 @@ Ids in brackets are the ones used in the skill (`rimworld-modding/references/sou
 - [social-11] Save data errors: https://old.reddit.com/r/rimworldmodding/comments/1amgg7u/ ; https://github.com/Vanilla-Expanded/VanillaExpandedFramework/issues/210 ; https://github.com/Vanilla-Expanded/VanillaRacesExpanded-Highmate/issues/6
 - [social-12] Design mistakes that cost ticks: https://old.reddit.com/r/rimworldmodding/comments/1sqjzxv/ ; https://old.reddit.com/r/rimworldmodding/comments/1qa6oie/ ; https://old.reddit.com/r/RimWorld/comments/1xnob33/ ; https://old.reddit.com/r/RimWorld/comments/1y0dgfh/
 
-Some rules also rest on a direct inspection of the game's shipped assemblies and on a private review of real mods. Neither is published here.
+Some rules also rest on a direct inspection of the game's shipped assemblies, on a private review of real mods and on a private bench ([bench-01], [bench-02]: harness and raw data in a private repository, https://github.com/PurrlogicTR/rimworld-perfbench). None of them is published here.
 
 ## Disclaimer
 
