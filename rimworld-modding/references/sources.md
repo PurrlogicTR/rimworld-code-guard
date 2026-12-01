@@ -2,7 +2,7 @@
 
 Every rule in this skill carries one or more of these ids. Research date: 2026-11-30 and 2026-12-01. Game build checked: 1.7.5021 (Steam `unstable` branch).
 
-Confidence follows the source: official documents and code inspection rank above the wiki, the wiki above single community posts. A claim backed by one community post only is listed under "Unverified", never as a rule.
+Confidence follows the source: official documents and code inspection rank above the wiki, the wiki above single community posts. A claim backed by one community post only is listed under "Unverified", never as a rule. A measurement (`bench-` ids) holds for its scenario only: every rule that cites one says what was measured and what was not.
 
 ## Official (Ludeon Studios)
 
@@ -57,3 +57,14 @@ Confidence follows the source: official documents and code inspection rank above
 | gero-02 | File list and runtime configuration of a 1.7.5021 install (2026-11-30): flat layout, `net10.0`, Unity names redirected to `UnityStubs`. |
 | gero-03 | Static inspection of the shipped 1.7.5021 assemblies, of the Core Defs and of the Harmony mod's 1.7 assemblies (2026-12-01): metadata inventory (types, members, references, attributes), reading of decompiled method bodies, comparison with the 1.6.4850 reference assembly, and a compile check of this skill's C# examples against the 1.7 assemblies. Nothing was run in game. Only names, signatures and behaviour described in our own words are reported. |
 | audit | Read-only audit of four private mods (about 320 C# files, 24,000 lines) on 2026-11-30: hot methods, costly patterns, save code. The mods are not named. |
+
+## Measurement
+
+Measured in a running game with PerfBench, a private bench harness, on 2026-12-01: game build 1.7.5021 rev1365, Harmony mod 3.0.4.0. The method is in `benchmarking.md`. Harness, launch scripts and raw CSV files are in a private repository: https://github.com/PurrlogicTR/rimworld-perfbench
+
+| Id | What it is |
+|---|---|
+| bench-01 | Guest scenario. A public guest-management mod (about 70 Harmony patch classes, 411 instrumented entry points) on a quick-test map: 3 colonists, 4 visitors, 56 or 57 pawns. 10 launches of 30,000 measured ticks after 2,000 warm-up ticks: 3 of the original with a wrongly labelled main thread (tick times only), 3 of the original, 1 control (recompiled, no fix), 3 with three micro-fixes. A read-only review of the mod's decompiled code goes with it. The mod is not named. |
+| bench-02 | Settlement scenario. A public faction-settlement mod (952 instrumented entry points) with 8 settlements among 104 world objects. 13 launches: 3 of 60,000 ticks, then 125,000 ticks (two game days) for 3 of the original, 1 control and 3 with the daily block split into steps, plus 3 diagnostic launches with every method of two types instrumented. The mod is not named. |
+
+Limits of both: small scenarios, no late-game save, no combat, storyteller switched off, launches that were not seeded (the game discarded the seed, see `benchmarking.md`), one launch only for each control. The figures are tick times on one PC: compare them with each other, do not expect them elsewhere.
