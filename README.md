@@ -1,59 +1,82 @@
-# RimWorld Modding Skill (1.7, Waylith)
+# RimWorld Modding Skill
 
-An Agent Skill that makes an AI coding assistant write RimWorld mods the way an experienced modder would: for the right game version, without invented APIs, and without the usual performance and save-data mistakes.
+**An Agent Skill that keeps your AI assistant honest when it writes RimWorld mods: the right game version, real API names, and code that stays fast in a long game.**
 
-It targets RimWorld 1.7 (the Waylith engine, .NET 10, Harmony 3) and the move from 1.6 to 1.7.
+Built for RimWorld 1.7 (the Waylith engine, .NET 10, Harmony 3) and for porting 1.6 mods to it. Every rule was checked against the shipped 1.7 assemblies, and every C# example compiles against them.
 
-## Who it is for
+![How the skill works: pin the version, apply the rules, use real names, check before shipping](docs/how-it-works.svg)
 
-- Modders who write or maintain RimWorld mods with an AI assistant.
-- Modders porting a 1.6 mod to 1.7.
-- Anyone reviewing a mod that was generated or heavily edited by an AI.
+## Why
 
-It is not a modding tutorial. It is a set of short, checkable rules for the assistant, each with its reason, a way to verify it and its sources.
+AI assistants write RimWorld code that looks right and fails in game. They invent methods, mix 1.5, 1.6 and 1.7 APIs in one build, patch hot methods on every tick, and save data in ways that break old saves. This skill gives the assistant short, checkable rules so it catches those mistakes before you do.
+
+It is not a modding tutorial. Each rule is one sentence, with its reason, a way to verify it, a version tag and its sources.
+
+## Example
+
+Ask for a periodic update on every colonist. Without the skill, a typical answer runs everything on the same tick and copies the list each time:
+
+```csharp
+// Before: every pawn, every mod, on the same tick, and a new list each time
+if (Find.TickManager.TicksGame % 2500 != 0) return;
+foreach (Pawn p in PawnsFinder.AllMaps_FreeColonistsSpawned.ToList()) UpdatePawn(p);
+```
+
+With the skill, the work is spread over time and nothing is allocated:
+
+```csharp
+// After [any]: each pawn on its own tick (UpdatePawn must not ask PawnsFinder again)
+foreach (Pawn p in PawnsFinder.AllMaps_FreeColonistsSpawned)
+    if (p.IsHashIntervalTick(2500)) UpdatePawn(p);
+```
+
+The skill also makes the assistant say which game version it targets before it writes any code, and flag any name it has not verified.
 
 ## Install
 
-The skill is the folder `rimworld-modding/`, the one that contains `SKILL.md`.
+The skill is the `rimworld-modding/` folder, the one that contains `SKILL.md`.
 
-1. Copy the whole `rimworld-modding` folder into your assistant's skills directory. With Claude Code that is `~/.claude/skills/` for all your projects, or `.claude/skills/` inside one project. Other assistants that support the Agent Skills format have their own location: see their documentation.
+1. Copy the whole `rimworld-modding` folder into your assistant's skills directory. With Claude Code, that is `~/.claude/skills/` for all your projects, or `.claude/skills/` inside one project. Other assistants that support the Agent Skills format have their own location: see their documentation.
 2. Keep the `references/` folder next to `SKILL.md`: the skill links to it.
 3. Ask for RimWorld modding work as usual. The assistant loads the skill when the task matches.
 
+With Claude Code, from a clone of this repository:
+
+```sh
+cp -r rimworld-modding ~/.claude/skills/
+```
+
 ## What it covers
 
-- Pinning the game version before any code is written.
-- What changed by version, from 1.5 to 1.7, with the names that were renamed or removed.
-- Project setup for 1.7: `net10.0`, references, Harmony 3, `About.xml`, `LoadFolders.xml`, launch arguments, log locations.
-- XML Defs and PatchOperations: inheritance, load order, conditional patches, `MayRequire`.
-- Harmony: choosing a patch type, Harmony 3 rules, isolating failures, transpilers.
-- Performance: how the game ticks, which hook to use, world objects, entry points outside ticks, lookups, UI, repeating errors, measuring with the Frame Profiler.
-- A bench method for before/after claims: prepared save, driven ticks, numbers per tick and per method, a control build, and how to read the results.
-- Save data: `ExposeData` and Scribe, references, old saves, components, world pawns.
-- AI failure modes, and how to verify an API yourself with ILSpy or ilspycmd.
-- A release checklist, and a list of claims that remain unverified.
+| Area | What the assistant gets |
+|---|---|
+| Versions | What changed from 1.5 to 1.7, with renamed and removed names |
+| Project setup | `net10.0`, references, Harmony 3, `About.xml`, `LoadFolders.xml`, building without the .NET 10 SDK |
+| XML | Defs, inheritance, PatchOperations, conditional patches, `MayRequire` |
+| Harmony | Choosing a patch type, Harmony 3 rules, isolating failures, transpilers |
+| Performance | How the game ticks, which hook to use, hot patch targets, UI, measuring with the Frame Profiler |
+| Benchmarks | A method for before/after claims: prepared save, driven ticks, a control build |
+| Save data | `ExposeData` and Scribe, references, old saves, world pawns |
+| AI failure modes | Invented APIs, mixed versions, and how to verify a name with ILSpy |
+| Release | A checklist, and a list of claims that remain unverified |
 
-## What it does not cover
-
-- Art, sound, shaders and custom rendering beyond naming what changed in 1.7.
-- Game design and balance.
-- The content of the official expansions.
-- Multiplayer compatibility.
-- Versions before 1.5, except a few outdated habits that still show up in generated code.
-- Publishing on the Steam Workshop.
+Out of scope: art, sound and custom rendering, game design and balance, the content of the expansions, multiplayer, versions before 1.5, and publishing on the Steam Workshop.
 
 ## Version and verification
 
 - Game version targeted: RimWorld 1.7, checked on build 1.7.5021 (Steam `unstable` branch) with Harmony mod 3.0.4.0.
 - Research date: 2026-11-30. Code check and bench: 2026-12-01.
-- Every rule cites its sources. API names, signatures and engine behaviour were checked against the shipped 1.7 assemblies, and the C# examples were compiled against them.
+- API names, signatures and engine behaviour were checked against the shipped 1.7 assemblies, and the C# examples were compiled against them.
 - The figures tagged `bench-01` and `bench-02` were measured in a running game, on two small scenarios (a guest mod, a settlement mod), with no late-game save and no fight. Nothing else was run or profiled in a live game.
-- RimWorld 1.7 is a beta and Harmony 3 a release candidate at the time of writing. Things can change: when your build differs, re-check.
+- RimWorld 1.7 is a beta and Harmony 3 a release candidate at the time of writing. When your build differs, re-check.
 - Claims that could not be confirmed are listed apart, in the "Unverified" section of `SKILL.md`.
 
 ## Sources
 
 Ids in brackets are the ones used in the skill (`rimworld-modding/references/sources.md`).
+
+<details>
+<summary>Full list of sources</summary>
 
 ### Official (Ludeon)
 
@@ -89,7 +112,9 @@ Ids in brackets are the ones used in the skill (`rimworld-modding/references/sou
 - [social-11] Save data errors: https://old.reddit.com/r/rimworldmodding/comments/1amgg7u/ ; https://github.com/Vanilla-Expanded/VanillaExpandedFramework/issues/210 ; https://github.com/Vanilla-Expanded/VanillaRacesExpanded-Highmate/issues/6
 - [social-12] Design mistakes that cost ticks: https://old.reddit.com/r/rimworldmodding/comments/1sqjzxv/ ; https://old.reddit.com/r/rimworldmodding/comments/1qa6oie/ ; https://old.reddit.com/r/RimWorld/comments/1xnob33/ ; https://old.reddit.com/r/RimWorld/comments/1y0dgfh/
 
-Some rules also rest on a direct inspection of the game's shipped assemblies, on a private review of real mods and on a private bench ([bench-01], [bench-02]: harness and raw data in a private repository, https://github.com/PurrlogicTR/rimworld-perfbench). None of them is published here.
+</details>
+
+Some rules also rest on a direct inspection of the game's shipped assemblies, on a private review of real mods and on a private bench ([bench-01], [bench-02]). None of them is published here.
 
 ## Disclaimer
 
@@ -99,4 +124,4 @@ Harmony is a library by Andreas Pardeike, under the MIT license. It is not part 
 
 ## License
 
-License: TBD
+MIT, see [LICENSE](LICENSE).
