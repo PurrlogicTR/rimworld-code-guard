@@ -1,4 +1,6 @@
-# RimWorld Modding Skill
+# RimWorld Code Guard (RCG)
+
+![RimWorld Code Guard](docs/banner.png)
 
 **An Agent Skill that keeps your AI assistant honest when it writes RimWorld mods: the right game version, real API names, and code that stays fast in a long game.**
 
@@ -8,13 +10,13 @@ Built for RimWorld 1.7 (the Waylith engine, .NET 10, Harmony 3) and for porting 
 
 ## Why
 
-AI assistants write RimWorld code that looks right and fails in game. They invent methods, mix 1.5, 1.6 and 1.7 APIs in one build, patch hot methods on every tick, and save data in ways that break old saves. This skill gives the assistant short, checkable rules so it catches those mistakes before you do.
+AI assistants write RimWorld code that looks right and fails in game. They invent methods, mix 1.5, 1.6 and 1.7 APIs in one build, patch hot methods on every tick, and save data in ways that break old saves. RCG gives the assistant short, checkable rules so it catches those mistakes before you do.
 
 It is not a modding tutorial. Each rule is one sentence, with its reason, a way to verify it, a version tag and its sources.
 
 ## Example
 
-Ask for a periodic update on every colonist. Without the skill, a typical answer runs everything on the same tick and copies the list each time:
+Ask for a periodic update on every colonist. Without RCG, a typical answer runs everything on the same tick and copies the list each time:
 
 ```csharp
 // Before: every pawn, every mod, on the same tick, and a new list each time
@@ -22,7 +24,7 @@ if (Find.TickManager.TicksGame % 2500 != 0) return;
 foreach (Pawn p in PawnsFinder.AllMaps_FreeColonistsSpawned.ToList()) UpdatePawn(p);
 ```
 
-With the skill, the work is spread over time and nothing is allocated:
+With RCG, the work is spread over time and nothing is allocated:
 
 ```csharp
 // After [any]: each pawn on its own tick (UpdatePawn must not ask PawnsFinder again)
@@ -30,11 +32,11 @@ foreach (Pawn p in PawnsFinder.AllMaps_FreeColonistsSpawned)
     if (p.IsHashIntervalTick(2500)) UpdatePawn(p);
 ```
 
-The skill also makes the assistant say which game version it targets before it writes any code, and flag any name it has not verified.
+RCG also makes the assistant say which game version it targets before it writes any code, and flag any name it has not verified.
 
 ## Install
 
-The skill is the `rimworld-modding/` folder, the one that contains `SKILL.md`.
+RCG is the `rimworld-modding/` folder, the one that contains `SKILL.md`.
 
 1. Copy the whole `rimworld-modding` folder into your assistant's skills directory. With Claude Code, that is `~/.claude/skills/` for all your projects, or `.claude/skills/` inside one project. Other assistants that support the Agent Skills format have their own location: see their documentation.
 2. Keep the `references/` folder next to `SKILL.md`: the skill links to it.
