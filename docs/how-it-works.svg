@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How the skill works: a modding request goes through four steps before code is written</title>
+  <rect x="0" y="0" width="960" height="300" rx="14" fill="#f4f0e8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b5d4a"/>
+    </marker>
+  </defs>
+  <g fill="#ffffff" stroke="#cbbfa9" stroke-width="1.5">
+    <rect x="28" y="70" width="196" height="160" rx="10"/>
+    <rect x="262" y="70" width="196" height="160" rx="10"/>
+    <rect x="496" y="70" width="196" height="160" rx="10"/>
+    <rect x="730" y="70" width="202" height="160" rx="10"/>
+  </g>
+  <g stroke="#6b5d4a" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="226" y1="150" x2="258" y2="150"/>
+    <line x1="460" y1="150" x2="492" y2="150"/>
+    <line x1="694" y1="150" x2="726" y2="150"/>
+  </g>
+  <text x="480" y="44" text-anchor="middle" font-size="20" font-weight="600" fill="#26231f">What the assistant does with a modding request</text>
+  <g fill="#26231f">
+    <text x="48" y="104" font-size="13" fill="#8a5a1f" font-weight="600">1</text>
+    <text x="48" y="128" font-size="17" font-weight="600">Pin the version</text>
+    <text x="48" y="156" font-size="14">Reads Version.txt,</text>
+    <text x="48" y="176" font-size="14">About.xml and the</text>
+    <text x="48" y="196" font-size="14">csproj. Asks if they</text>
+    <text x="48" y="216" font-size="14">disagree.</text>
+
+    <text x="282" y="104" font-size="13" fill="#8a5a1f" font-weight="600">2</text>
+    <text x="282" y="128" font-size="17" font-weight="600">Apply the rules</text>
+    <text x="282" y="156" font-size="14">Short rules, each with</text>
+    <text x="282" y="176" font-size="14">a reason, a check, a</text>
+    <text x="282" y="196" font-size="14">version tag and its</text>
+    <text x="282" y="216" font-size="14">sources.</text>
+
+    <text x="516" y="104" font-size="13" fill="#8a5a1f" font-weight="600">3</text>
+    <text x="516" y="128" font-size="17" font-weight="600">Use real names</text>
+    <text x="516" y="156" font-size="14">APIs from a list checked</text>
+    <text x="516" y="176" font-size="14">in the 1.7 assemblies,</text>
+    <text x="516" y="196" font-size="14">or verified with ILSpy</text>
+    <text x="516" y="216" font-size="14">before use.</text>
+
+    <text x="750" y="104" font-size="13" fill="#8a5a1f" font-weight="600">4</text>
+    <text x="750" y="128" font-size="17" font-weight="600">Check before shipping</text>
+    <text x="750" y="156" font-size="14">Ticks, hot patches, save</text>
+    <text x="750" y="176" font-size="14">data and load order go</text>
+    <text x="750" y="196" font-size="14">through a release</text>
+    <text x="750" y="216" font-size="14">checklist.</text>
+  </g>
+  <text x="480" y="270" text-anchor="middle" font-size="14" fill="#4a4237">Claims that could not be confirmed stay in a separate "Unverified" list, never in the rules.</text>
+</svg>
