@@ -1,6 +1,6 @@
 # Bench method: a reproducible before/after on 1.7
 
-Checked on game build 1.7.5021 rev1365. Source ids: `sources.md`. `bench-01` (a guest mod, 3 colonists and 4 visitors) and `bench-02` (a settlement mod, 8 settlements) are the two scenarios measured with this method on 2026-12-01; `gero-03` means "read in the 1.7 game code". The harness, its launch script and the raw CSV files are in a private repository: https://github.com/PurrlogicTR/rimworld-perfbench
+Checked on game build 1.7.5021 rev1365. Source ids: `sources.md`. `bench-01` (a guest mod, 3 colonists and 4 visitors) and `bench-02` (a settlement mod, 8 settlements) are the two scenarios measured with this method on 2026-12-01; `gero-03` means "read in the 1.7 game code". The harness, its launch script and the raw CSV files are not published.
 
 The Frame Profiler answers "where does the time go while I play". A bench answers "did my change make it faster": the same ticks, replayed several times for each build, with one number per tick and one per method. Every figure below comes from small scenarios without a late-game save or a fight: use them to learn the method, not as costs to expect.
 

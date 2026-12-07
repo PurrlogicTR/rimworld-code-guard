@@ -60,7 +60,7 @@ Confidence follows the source: official documents and code inspection rank above
 
 ## Measurement
 
-Measured in a running game with PerfBench, a private bench harness, on 2026-12-01: game build 1.7.5021 rev1365, Harmony mod 3.0.4.0. The method is in `benchmarking.md`. Harness, launch scripts and raw CSV files are in a private repository: https://github.com/PurrlogicTR/rimworld-perfbench
+Measured in a running game with PerfBench, a private bench harness, on 2026-12-01: game build 1.7.5021 rev1365, Harmony mod 3.0.4.0. The method is in `benchmarking.md`. Harness, launch scripts and raw CSV files are not published.
 
 | Id | What it is |
 |---|---|
